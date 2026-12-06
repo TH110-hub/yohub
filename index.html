@@ -19,6 +19,14 @@ header h1{font-size:38px;margin:0;color:#39df91}
 header p{color:#b8d5c7;margin-bottom:0}
 main{max-width:950px;margin:auto;padding:20px}
 h2{color:#39df91}
+.search-box{
+ width:100%;padding:14px 16px;margin:10px 0 20px;
+ background:#12241d;color:white;
+ border:1px solid #328b60;border-radius:10px;
+ font-size:16px;outline:none;
+}
+.search-box:focus{border-color:#39df91}
+.search-info{color:#b8d5c7;font-size:13px;margin-top:-12px;margin-bottom:18px}
 .cards{
  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
  gap:16px;
@@ -58,6 +66,11 @@ button:hover{background:#55e69c}
  padding:7px 10px;margin:4px;border-radius:7px;
  font-size:13px;
 }
+.no-results{
+ grid-column:1/-1;text-align:center;
+ color:#b8d5c7;padding:25px;
+ background:#12241d;border-radius:12px;
+}
 footer{text-align:center;padding:25px;color:#8eaa9c}
 </style>
 </head>
@@ -70,6 +83,16 @@ footer{text-align:center;padding:25px;color:#8eaa9c}
 
 <main>
 <h2>⚽ Futbolcu Kartları</h2>
+
+<input
+ type="text"
+ id="searchInput"
+ class="search-box"
+ placeholder="Oyuncu ismi ara..."
+ oninput="searchPlayers()"
+>
+<p class="search-info">En az 3 harf girerek oyuncu arayabilirsin.</p>
+
 <div class="cards" id="cards"></div>
 <div id="details" class="details"></div>
 </main>
@@ -79,7 +102,7 @@ footer{text-align:center;padding:25px;color:#8eaa9c}
 <script>
 const players=[
 {
-name:"Mehmet Taha",rating:110,pos:"GF",
+name:"Mehmet Taha Türksoy",rating:110,pos:"GF",
 stats:{
 "Ofansif farkındalık":92,"Top kontrolü":78,"Top sürme":83,
 "Sıkı top tutma":68,"Alçaktan pas":87,"Yüksekten pas":82,
@@ -101,7 +124,7 @@ style:"Hücum hattında baskı",counter:"Beleşçi",
 positions:["SF","SĞA","SLA","SĞK","SLK","OOS"]
 },
 {
-name:"Yakup",rating:104,pos:"SF",
+name:"Yakup Süleyman Dindaş",rating:104,pos:"SF",
 stats:{
 "Ofansif farkındalık":89,"Top kontrolü":93,"Top sürme":90,
 "Sıkı top tutma":86,"Alçaktan pas":84,"Yüksekten pas":83,
@@ -123,7 +146,7 @@ style:"Fırsatçı golcü",counter:"Geriye gelen forvet",
 positions:["GF","SĞA","SLA","SĞK","OOS"]
 },
 {
-name:"Orhan",rating:106,pos:"GÖ",
+name:"Orhan Demir",rating:106,pos:"GÖ",
 stats:{
 "Ofansif farkındalık":79,"Top kontrolü":90,"Top sürme":91,
 "Sıkı top tutma":86,"Alçaktan pas":84,"Yüksekten pas":89,
@@ -145,25 +168,58 @@ positions:["OOS","DOS","GF","SĞK","SLK","SLA"]
 }
 ];
 
-function showPlayers(){
- document.getElementById("cards").innerHTML=players.map((p,i)=>`
- <div class="card">
- <div class="rating">${p.rating}</div>
- <div class="position">${p.pos}</div>
- <h3>${p.name}</h3>
- <p>eFootball Özel Kartı</p>
- <button onclick="showDetails(${i})">Kartı İncele</button>
- </div>`).join("");
+function showPlayers(list=players){
+ const cards=document.getElementById("cards");
+
+ if(list.length===0){
+  cards.innerHTML='<div class="no-results">Oyuncu bulunamadı.</div>';
+  return;
+ }
+
+ cards.innerHTML=list.map(p=>{
+  const i=players.indexOf(p);
+  return `
+  <div class="card">
+   <div class="rating">${p.rating}</div>
+   <div class="position">${p.pos}</div>
+   <h3>${p.name}</h3>
+   <p>eFootball Özel Kartı</p>
+   <button onclick="showDetails(${i})">Kartı İncele</button>
+  </div>`;
+ }).join("");
+}
+
+function searchPlayers(){
+ const query=document.getElementById("searchInput").value
+  .trim().toLocaleLowerCase("tr-TR");
+
+ const details=document.getElementById("details");
+ details.style.display="none";
+
+ if(query.length<3){
+  showPlayers();
+  return;
+ }
+
+ const results=players.filter(p=>
+  p.name.toLocaleLowerCase("tr-TR").includes(query)
+ );
+
+ showPlayers(results);
 }
 
 function showDetails(i){
  const p=players[i];
+
  const stats=Object.entries(p.stats).map(([name,value])=>
  `<div class="stat"><span>${name}</span><b>${value}</b></div>`
  ).join("");
+
  const tags=arr=>arr.map(x=>`<span class="tag">${x}</span>`).join("");
+
  const d=document.getElementById("details");
  d.style.display="block";
+
  d.innerHTML=`
  <h2>${p.name} • ${p.rating} ${p.pos}</h2>
  <h3>Oyuncu Bilgileri</h3>
@@ -182,6 +238,7 @@ function showDetails(i){
  ${tags(p.positions)}
  <br><button onclick="document.getElementById('details').style.display='none'">Kapat</button>
  `;
+
  d.scrollIntoView({behavior:"smooth"});
 }
 
@@ -189,3 +246,5 @@ showPlayers();
 </script>
 </body>
 </html>
+
+
