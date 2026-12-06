@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yoHUB | eFootball Database</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#09110f;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#10231c;padding:25px 16px;
+ text-align:center;border-bottom:2px solid #29c779;
+}
+header h1{font-size:38px;margin:0;color:#39df91}
+header p{color:#b8d5c7;margin-bottom:0}
+main{max-width:950px;margin:auto;padding:20px}
+h2{color:#39df91}
+.cards{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:16px;
+}
+.card{
+ background:linear-gradient(145deg,#183d30,#101d19);
+ border:1px solid #328b60;border-radius:16px;
+ padding:20px;text-align:center;
+}
+.rating{font-size:40px;font-weight:bold;color:#53e9a0}
+.position{color:#b8d5c7;font-weight:bold}
+.card h3{font-size:21px}
+button{
+ background:#24b873;color:#07140d;border:0;
+ padding:12px 20px;border-radius:8px;
+ font-weight:bold;cursor:pointer;margin-top:10px;
+}
+button:hover{background:#55e69c}
+.details{
+ display:none;background:#12241d;
+ border:1px solid #28734d;border-radius:14px;
+ padding:18px;margin-top:20px;
+}
+.details h3{color:#47e59a}
+.stats{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+ gap:9px;
+}
+.stat{
+ background:#1c3329;padding:10px;border-radius:7px;
+ display:flex;justify-content:space-between;gap:5px;
+ font-size:13px;
+}
+.stat b{color:#55e9a1}
+.tag{
+ display:inline-block;background:#234d39;
+ padding:7px 10px;margin:4px;border-radius:7px;
+ font-size:13px;
+}
+footer{text-align:center;padding:25px;color:#8eaa9c}
+</style>
+</head>
+<body>
+
+<header>
+<h1>yoHUB</h1>
+<p>Yeleğen Ortaokulu • eFootball Player Database</p>
+</header>
+
+<main>
+<h2>⚽ Futbolcu Kartları</h2>
+<div class="cards" id="cards"></div>
+<div id="details" class="details"></div>
+</main>
+
+<footer>yoHUB © 2026 | Fan-made eFootball Database</footer>
+
+<script>
+const players=[
+{
+name:"Mehmet Taha",rating:110,pos:"GF",
+stats:{
+"Ofansif farkındalık":92,"Top kontrolü":78,"Top sürme":83,
+"Sıkı top tutma":68,"Alçaktan pas":87,"Yüksekten pas":82,
+"Bitiricilik":78,"Kafa":56,"Duran top kullanma":81,"Falso":71,
+"Hız":92,"Hızlanma":94,"Şut gücü":70,"Zıplama":67,
+"Fiziksel temas":61,"Denge":73,"Dayanıklılık":72,
+"Defansif farkındalık":46,"Defansif katılım":42,
+"İkili mücadele":51,"Agresiflik":43,
+"KL farkındalığı":40,"KL yakalama":40,
+"KL savuşturma":40,"KL refleksler":40,"KL uzanma":40
+},
+foot:"Sağ ayak",weak:"Nadiren / Kötü",
+form:"Standart",injury:"Orta",
+skills:["Gelişine şut","Akrep vuruşu","Marsilya dönüşü",
+"Aşırtmalı şut kontrolü","Topuk hareketi","Hafif yüksekten pas",
+"Kurnazlık","Dinamik depar","Kıvrak hareketlenme",
+"Yerine orta","Taban kontrolü"],
+style:"Hücum hattında baskı",counter:"Beleşçi",
+positions:["SF","SĞA","SLA","SĞK","SLK","OOS"]
+},
+{
+name:"Yakup",rating:104,pos:"SF",
+stats:{
+"Ofansif farkındalık":89,"Top kontrolü":93,"Top sürme":90,
+"Sıkı top tutma":86,"Alçaktan pas":84,"Yüksekten pas":83,
+"Bitiricilik":100,"Kafa":61,"Duran top kullanma":81,"Falso":74,
+"Hız":89,"Hızlanma":84,"Şut gücü":88,"Zıplama":74,
+"Fiziksel temas":81,"Denge":79,"Dayanıklılık":82,
+"Defansif farkındalık":49,"Defansif katılım":46,
+"İkili mücadele":84,"Agresiflik":62,
+"KL farkındalığı":40,"KL yakalama":40,
+"KL savuşturma":40,"KL refleksler":40,"KL uzanma":40
+},
+foot:"Sağ ayak",weak:"Bazen / Yüksek",
+form:"Standart",injury:"Orta",
+skills:["Yer füzesi","Uzak mesafe plaseci","Uzaktan şut",
+"Aşırtmalı şut kontrolü","Gelişine şut","Taban kontrolü",
+"Marsilya dönüşü","Dinamik depar","Hafif yüksekten pas",
+"Yerine orta","Keskin dokunuş","Akrobatik bitiriş"],
+style:"Fırsatçı golcü",counter:"Geriye gelen forvet",
+positions:["GF","SĞA","SLA","SĞK","OOS"]
+},
+{
+name:"Orhan",rating:106,pos:"GÖ",
+stats:{
+"Ofansif farkındalık":79,"Top kontrolü":90,"Top sürme":91,
+"Sıkı top tutma":86,"Alçaktan pas":84,"Yüksekten pas":89,
+"Bitiricilik":92,"Kafa":61,"Duran top kullanma":96,"Falso":73,
+"Hız":81,"Hızlanma":84,"Şut gücü":97,"Zıplama":68,
+"Fiziksel temas":87,"Denge":79,"Dayanıklılık":86,
+"Defansif farkındalık":68,"Defansif katılım":72,
+"İkili mücadele":86,"Agresiflik":89,
+"KL farkındalığı":40,"KL yakalama":40,
+"KL savuşturma":40,"KL refleksler":40,"KL uzanma":40
+},
+foot:"Sağ ayak",weak:"Nadiren / Orta",
+form:"Standart",
+skills:["Yer füzesi","Uzun mesafe şut çekme",
+"Yerine orta","Hafif yüksekten pas","Gölge avı",
+"Top kesme","Dengeli pas"],
+style:"Oyun kurucu",counter:"Pas kesici",
+positions:["OOS","DOS","GF","SĞK","SLK","SLA"]
+}
+];
+
+function showPlayers(){
+ document.getElementById("cards").innerHTML=players.map((p,i)=>`
+ <div class="card">
+ <div class="rating">${p.rating}</div>
+ <div class="position">${p.pos}</div>
+ <h3>${p.name}</h3>
+ <p>eFootball Özel Kartı</p>
+ <button onclick="showDetails(${i})">Kartı İncele</button>
+ </div>`).join("");
+}
+
+function showDetails(i){
+ const p=players[i];
+ const stats=Object.entries(p.stats).map(([name,value])=>
+ `<div class="stat"><span>${name}</span><b>${value}</b></div>`
+ ).join("");
+ const tags=arr=>arr.map(x=>`<span class="tag">${x}</span>`).join("");
+ const d=document.getElementById("details");
+ d.style.display="block";
+ d.innerHTML=`
+ <h2>${p.name} • ${p.rating} ${p.pos}</h2>
+ <h3>Oyuncu Bilgileri</h3>
+ <p>Güçlü ayak: ${p.foot}</p>
+ <p>Zayıf ayak: ${p.weak}</p>
+ <p>Form: ${p.form}</p>
+ ${p.injury?`<p>Sakatlık hassasiyeti: ${p.injury}</p>`:""}
+ <h3>Oyuncu İstatistikleri</h3>
+ <div class="stats">${stats}</div>
+ <h3>Özel Beceriler</h3>
+ ${tags(p.skills)}
+ <h3>Oyun Tarzı</h3>
+ <p>▶ ${p.style}</p>
+ <p>◀ ${p.counter}</p>
+ <h3>Ek Pozisyonlar</h3>
+ ${tags(p.positions)}
+ <br><button onclick="document.getElementById('details').style.display='none'">Kapat</button>
+ `;
+ d.scrollIntoView({behavior:"smooth"});
+}
+
+showPlayers();
+</script>
+</body>
+</html>
